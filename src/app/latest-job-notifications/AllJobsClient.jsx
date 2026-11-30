@@ -16,6 +16,7 @@ import JobFilterSidebar, { ActiveFilterPills, ClosingSegment, JobFilterMobileBar
 import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 // import JobQuickFilters from "@/components/jobs/JobQuickFilters"; // Department chips — hidden for now
 import JobTabs from "@/components/jobs/JobTabs";
+import JobsVideoCards from "@/components/jobs/JobsVideoCards";
 import useJobFilterOptions from "@/components/jobs/useJobFilterOptions";
 import { JobCardsSkeleton, JobTableSkeleton } from "@/components/skeletons/Skeletons";
 import {
@@ -855,14 +856,15 @@ export default function AllJobs({ initialJobs = [], initialTotalItems = 0, initi
         <div className="relative overflow-hidden bg-white border border-gray-200/80 rounded-2xl shadow-sm px-5 sm:px-6 py-5 mb-4">
           <div className="absolute -right-20 -top-24 w-64 h-64 rounded-full bg-orange-50 pointer-events-none" aria-hidden />
 
-          <div className="relative">
+          {/* Left: title, state, search  |  Right (xl+): YouTube video guides */}
+          <div className="relative grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-center">
+          <div className="min-w-0">
             <h1 className="text-2xl lg:text-[28px] font-extrabold text-gray-900 tracking-tight leading-tight">
               Latest Government <span className="text-orange-600">Job Notifications</span>
             </h1>
             <p className="mt-1 text-sm text-gray-500 max-w-2xl">
               Verified government vacancies from top organisations across India. Updated regularly.
             </p>
-
             {/* Which state the list is showing — change it anytime */}
             <div className="mt-3 inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl bg-linear-to-r from-orange-500 to-orange-600 pl-3 pr-1.5 py-1.5 text-[13px] text-white shadow-md shadow-orange-500/25">
               <span className="inline-flex items-center gap-1.5">
@@ -945,6 +947,9 @@ export default function AllJobs({ initialJobs = [], initialTotalItems = 0, initi
             document.body
           )}
         </div>
+          </div>
+
+          <JobsVideoCards />
           </div>
         </div>
 

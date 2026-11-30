@@ -82,6 +82,42 @@ async function fetchAsBase64(url) {
   } catch { return null; }
 }
 
+/** Descriptions are rich text (HTML) from the admin editor → plain text for the card preview. */
+function plainText(html = "") {
+  return String(html)
+    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<\/(p|div|li|h[1-6])>|<br\s*\/?>/gi, " ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const VIDEO_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const YT_ID_RE = /^[A-Za-z0-9_-]{6,20}$/;
+
+const MEDIA_ID_RE = /^[a-f0-9]{24}$/;
+
+/**
+ * Where a YouTube card goes: its own video page on Career Mitra — by page URL (slug),
+ * or by media id until it has one (the page then redirects to the slug URL).
+ * YouTube itself only as a last resort.
+ */
+function youtubeTarget(item) {
+  if (typeof item.slug === "string" && VIDEO_SLUG_RE.test(item.slug)) {
+    return { href: `/videos/${item.slug}`, internal: true };
+  }
+  const id = String(item.id || item._id || "");
+  if (MEDIA_ID_RE.test(id)) {
+    return { href: `/videos/${id}`, internal: true };
+  }
+  if (item.youtube_id && YT_ID_RE.test(item.youtube_id)) {
+    return { href: `https://www.youtube.com/watch?v=${item.youtube_id}`, internal: false };
+  }
+  return null;
+}
+
 /* ─── Skeleton ────────────────────────────────────────────── */
 function MediaSkeleton() {
   return (
@@ -111,11 +147,13 @@ function MediaCard({ item, index }) {
     return () => { cancelled = true; };
   }, [fileUrl, item.media_type]);
 
-  const youtubeEmbedUrl = item.youtube_id
-    ? `https://www.youtube.com/embed/${item.youtube_id}`
-    : item.file_url?.includes("youtube.com/embed/")
-      ? item.file_url
-      : null;
+  const isYoutube = item.media_type === "youtube";
+  const ytTarget  = isYoutube ? youtubeTarget(item) : null;
+  const ytThumb   = isYoutube && item.youtube_id && YT_ID_RE.test(item.youtube_id)
+    ? `https://i.ytimg.com/vi/${item.youtube_id}/hqdefault.jpg`
+    : null;
+  // Card text: meta description for video pages, otherwise the (rich-text) description.
+  const summary = plainText(isYoutube && item.meta_description ? item.meta_description : item.description);
 
   const typeBadge = {
     video:   { bg: "bg-rose-50 text-rose-600 border-rose-100",   icon: <FaVideo size={9} />,    label: "Video"   },
@@ -123,16 +161,11 @@ function MediaCard({ item, index }) {
     image:   { bg: "bg-violet-50 text-violet-600 border-violet-100", icon: <FaImage size={9} />, label: "Image"  },
   }[item.media_type] || { bg: "bg-slate-50 text-slate-500 border-slate-100", icon: <FaImage size={9} />, label: "Media" };
 
-  return (
-    <motion.article
-      className="rounded-2xl overflow-hidden bg-white border border-slate-100 shadow-sm hover:shadow-md transition-shadow duration-300 group"
-      initial={false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: index * 0.05, ease: "easeOut" }}
-    >
+  const card = (
+    <>
       {/* Media area */}
-      <div className="relative overflow-hidden bg-slate-50"
-        style={{ height: item.media_type === "youtube" ? "auto" : "11rem" }}>
+      <div className={`relative overflow-hidden bg-slate-50 ${isYoutube ? "aspect-video" : ""}`}
+        style={isYoutube ? undefined : { height: "11rem" }}>
 
         {item.media_type === "image" && (
           mediaSrc
@@ -146,16 +179,18 @@ function MediaCard({ item, index }) {
             : <div className="h-full flex items-center justify-center"><FaVideo className="text-slate-300 text-3xl" /></div>
         )}
 
-        {item.media_type === "youtube" && youtubeEmbedUrl && (
-          <iframe
-            width="100%" height="200"
-            src={youtubeEmbedUrl}
-            title={item.title || "YouTube video"}
-            frameBorder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            className="block"
-          />
+        {/* YouTube: thumbnail only (nothing plays here) — the card opens the video page. */}
+        {isYoutube && (
+          <>
+            {ytThumb
+              ? <img src={ytThumb} alt={item.title || "YouTube video"} loading={index < 4 ? "eager" : "lazy"}
+                  className="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              : <div className="absolute inset-0 flex items-center justify-center"><FaYoutube className="text-slate-300 text-4xl" /></div>}
+            <span className="absolute inset-0 bg-black/10 group-hover:bg-black/25 transition-colors duration-300" aria-hidden="true" />
+            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-12 w-17 items-center justify-center rounded-2xl bg-red-600 text-white shadow-lg shadow-black/30 group-hover:scale-110 group-hover:bg-red-500 transition-transform duration-300" aria-hidden="true">
+              <svg viewBox="0 0 24 24" className="h-6 w-6 translate-x-px" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+            </span>
+          </>
         )}
 
         {/* Type badge */}
@@ -171,13 +206,20 @@ function MediaCard({ item, index }) {
             <FaTag size={8} /> {item.category}
           </span>
         )}
-        <h3 className="mt-2 text-sm font-bold text-slate-800 line-clamp-2 leading-snug">
+        <h3 className={`mt-2 text-sm font-bold text-slate-800 line-clamp-2 leading-snug ${ytTarget ? "group-hover:text-orange-600 transition-colors" : ""}`}>
           {item.title || "Untitled"}
         </h3>
-        {item.description && (
+        {summary && (
           <p className="mt-1 text-xs text-slate-400 line-clamp-2 leading-relaxed">
-            {item.description}
+            {summary}
           </p>
+        )}
+        {ytTarget && (
+          <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600">
+            <FaYoutube size={12} className="text-red-600" />
+            {ytTarget.internal ? "Watch video" : "Watch on YouTube"}
+            {!ytTarget.internal && <FaExternalLinkAlt size={8} />}
+          </span>
         )}
         {/* <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-50 pt-3">
           <span className="flex items-center gap-1">
@@ -189,6 +231,23 @@ function MediaCard({ item, index }) {
           </span>
         </div> */}
       </div>
+    </>
+  );
+
+  const linkClass = "block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 rounded-2xl";
+
+  return (
+    <motion.article
+      className={`rounded-2xl overflow-hidden bg-white border border-slate-100 shadow-sm hover:shadow-md transition-shadow duration-300 group ${ytTarget ? "hover:border-orange-200" : ""}`}
+      initial={false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, delay: index * 0.05, ease: "easeOut" }}
+    >
+      {ytTarget?.internal ? (
+        <Link href={ytTarget.href} className={linkClass} aria-label={`Watch: ${item.title || "video"}`}>{card}</Link>
+      ) : ytTarget ? (
+        <a href={ytTarget.href} target="_blank" rel="noopener noreferrer" className={linkClass} aria-label={`Watch on YouTube: ${item.title || "video"}`}>{card}</a>
+      ) : card}
     </motion.article>
   );
 }

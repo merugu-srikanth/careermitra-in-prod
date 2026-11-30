@@ -21,8 +21,12 @@ const EMBED_URL = VIDEO_ID
 
 // Pass `renderTrigger={(open) => <YourCard onClick={open} />}` to open the
 // video from your own element instead of the default pill button.
-export default function HeroVideoModal({ label = "See How To Register On Careermitra", renderTrigger }) {
+// Pass `videoId` (+ `videoTitle`) to play a specific video; without it the default above plays.
+export default function HeroVideoModal({ label = "See How To Register On Careermitra", renderTrigger, videoId, videoTitle = "Career Mitra on YouTube" }) {
     const [open, setOpen] = useState(false);
+    const embedUrl = videoId
+        ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&modestbranding=1`
+        : EMBED_URL;
     // The popup is rendered into <body> (portal), which only exists in the browser.
     const portalReady = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
@@ -70,7 +74,7 @@ export default function HeroVideoModal({ label = "See How To Register On Careerm
                         onClick={() => setOpen(false)}
                         role="dialog"
                         aria-modal="true"
-                        aria-label="Career Mitra video"
+                        aria-label={videoTitle}
                     >
                         <motion.div
                             initial={{ opacity: 0, scale: 0.94 }}
@@ -82,8 +86,8 @@ export default function HeroVideoModal({ label = "See How To Register On Careerm
                             className="relative w-full aspect-video md:aspect-auto md:w-[70vw] md:h-[70vh] overflow-hidden rounded-2xl bg-black shadow-2xl ring-1 ring-white/10"
                         >
                             <iframe
-                                src={EMBED_URL}
-                                title="Career Mitra on YouTube"
+                                src={embedUrl}
+                                title={videoTitle}
                                 className="absolute inset-0 h-full w-full"
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                 allowFullScreen
