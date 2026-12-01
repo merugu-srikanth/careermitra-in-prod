@@ -1,4 +1,4 @@
-// Server-side data helpers for /college-visits and /college-visits/[slug]
+// Server-side data helpers for college visit albums: Events & Media → Images and /events/[slug]
 // (college outreach photo albums managed in Admin → College Visits).
 import { cache } from "react";
 import { INTERNAL_API_BASE_URL } from "@/utils/api";
@@ -10,7 +10,7 @@ const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MEDIA_BASE = (process.env.NEXT_PUBLIC_MEDIA_BASE_URL || "https://careermitra.in/api").replace(/\/$/, "");
 
 export const isValidSlug = (slug) => typeof slug === "string" && slug.length <= 120 && SLUG_RE.test(slug);
-export const visitPageUrl = (slug) => `${SITE_URL}/college-visits/${slug}`;
+export const visitPageUrl = (slug) => `${SITE_URL}/events/${slug}`;
 export const photoUrl = (url) => (!url ? "" : /^https?:\/\//.test(url) ? url : `${MEDIA_BASE}${url.startsWith("/") ? "" : "/"}${url}`);
 
 export const stripHtml = (html = "") =>

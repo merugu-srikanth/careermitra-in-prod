@@ -17,7 +17,7 @@ export default function CollegeCard({ v, priority = false }) {
   const t = v.preview_photos || [];
   const extra = v.photo_count - 3;
   return (
-    <Link href={`/college-visits/${v.slug}`}
+    <Link href={`/events/${v.slug}`}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white hover:border-orange-300 hover:shadow-xl transition-all">
       <span className="grid aspect-16/10 grid-cols-3 grid-rows-2 gap-0.5 overflow-hidden bg-gray-100">
         {t[0] && (

@@ -55,7 +55,6 @@ const navLinks = [
       { name: "Digital Presence", path: "/digital-presence", Icon: FaRocket },
       { name: "Our Team", path: "/meet-our-team", Icon: FaUser },
       { name: "Events & Media", path: "/events" },
-      { name: "College Visits", path: "/college-visits" },
       { name: "Contact Us", path: "/contact-us" },
         { name: "About Us", path: "/about-us", Icon: FaInfoCircle },
 

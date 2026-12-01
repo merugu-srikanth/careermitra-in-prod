@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
 import DOMPurify from "isomorphic-dompurify";
@@ -12,6 +12,20 @@ import { Sparkles } from "lucide-react";
 import AdSenseUnit from "../Ads/AdSenseUnit";
 
 const API_BASE = "https://careermitra.in/api";
+
+// Header ad position: laptop/desktop (lg+) → above the breadcrumb; mobile/tablet → after Quick Summary.
+// Only one slot is rendered, so AdSense never gets a hidden zero-width slot.
+const DESKTOP_QUERY = "(min-width: 1024px)";
+const subscribeDesktop = (onChange) => {
+  const mql = window.matchMedia(DESKTOP_QUERY);
+  mql.addEventListener("change", onChange);
+  return () => mql.removeEventListener("change", onChange);
+};
+const useIsDesktop = () => useSyncExternalStore(
+  subscribeDesktop,
+  () => window.matchMedia(DESKTOP_QUERY).matches,
+  () => null // server render: unknown → no ad yet (avoids hydration mismatch)
+);
 
 /* ── Helpers ── */
 const toSlug = (name = "", apiSlug = "") =>
@@ -441,6 +455,7 @@ export default function ArticleDetail({ initialArticle = null }) {
   const contentRef = useRef(null);
   const shareRef = useRef(null);
   const { ttsState, speak, pause, resume, stop } = useTTS();
+  const isDesktop = useIsDesktop();
 
   useEffect(() => {
     const handleOutsideClick = (e) => {
@@ -602,6 +617,7 @@ export default function ArticleDetail({ initialArticle = null }) {
   }, [article, displayDate, updatedDisplayDate]);
 
   if (loading) return <DetailSkeleton />;
+  const adKey = article?.id ?? article?._id ?? article?.slug ?? article?.title;
 
   if (error || !article) return (
     <div className="min-h-screen bg-white flex flex-col items-center justify-center gap-4 px-4 md:px-15 pt-16">
@@ -633,6 +649,13 @@ export default function ArticleDetail({ initialArticle = null }) {
       />
 
       <div className={`min-h-screen pt-26 transition-colors duration-300 ${readingMode ? "bg-amber-50 pb-24" : "bg-white"}`}>
+
+        {/* Header ad (Header-Resp) — laptop: above the breadcrumb */}
+        {isDesktop === true && (
+          <div className="w-full mx-auto px-4 md:px-15 pb-4">
+            <AdSenseUnit key={`d-${adKey}`} slot="1610470183" />
+          </div>
+        )}
 
         {/* ── Breadcrumb bar ── */}
         <div className="bg-gray-50 border-b border-gray-100">
@@ -692,10 +715,12 @@ export default function ArticleDetail({ initialArticle = null }) {
                 />
               )}
 
-              {/* Header ad (Header-Resp) — right below the Quick Summary */}
-              <div className="mb-6">
-                <AdSenseUnit key={article.id ?? article._id ?? article.slug ?? article.title} slot="1610470183" />
-              </div>
+              {/* Header ad (Header-Resp) — mobile: right below the Quick Summary */}
+              {isDesktop === false && (
+                <div className="mb-6">
+                  <AdSenseUnit key={`m-${adKey}`} slot="1610470183" />
+                </div>
+              )}
 
               {/* Featured image — full width of this column */}
               <div className="relative rounded-xl overflow-hidden mb-5 bg-gray-100 w-full pb-[56.25%]">

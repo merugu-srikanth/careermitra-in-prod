@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  FaCalendarAlt, FaVideo, FaImage, FaTag, FaRegClock,
+  FaVideo, FaImage, FaTag, FaRegClock,
   FaExternalLinkAlt, FaYoutube, FaSearch, FaChevronLeft, FaChevronRight
 } from "react-icons/fa";
+import CollegeCard from "./CollegeCard";
 
 import { generateWebPageSchema } from '@/utils/schemaHelpers';
 
@@ -54,12 +55,14 @@ const EVENTS_DOC_STYLES = `
 }
 `;
 
+// Videos = uploaded videos + YouTube videos. Images = college visit photo albums (one card per college).
 const MEDIA_TABS = [
-  { key: "all",     label: "All",     icon: FaCalendarAlt },
-  { key: "image",   label: "Images",  icon: FaImage },
-  // Videos = uploaded videos + YouTube videos (no separate YouTube tab).
-  { key: "video",   label: "Videos",  icon: FaVideo, types: ["video", "youtube"] },
+  { key: "videos", label: "Videos", icon: FaVideo },
+  { key: "images", label: "Images", icon: FaImage },
 ];
+const VIDEO_TYPES = ["video", "youtube"];
+const COLLEGES_API = "https://careermitra.in/api/college-visits";
+const COLLEGES_LIMIT = 12;
 
 /* ─── Helpers ─────────────────────────────────────────────── */
 function formatDate(value) {
@@ -253,19 +256,62 @@ function MediaCard({ item, index }) {
 }
 
 /* ─── Main Page ───────────────────────────────────────────── */
-export default function EventsPage({ initialData }) {
+export default function EventsPage({ initialData, initialColleges, initialTab = "videos" }) {
   const hasInitialData = !!initialData;
+  const [activeTab, setActiveTabRaw] = useState(initialTab === "images" ? "images" : "videos");
+
+  // ── Videos tab ──
   const [media, setMedia]           = useState(initialData?.media || []);
   const [loading, setLoading]       = useState(!hasInitialData);
   const [page, setPage]             = useState(1);
   const [totalPages, setTotalPages] = useState(initialData?.totalPages ?? 1);
   const [totalCount, setTotalCount] = useState(initialData?.totalCount ?? 0);
-  const [activeTab, setActiveTab]   = useState("all");
   const [sortOrder, setSortOrder]   = useState("order"); // "order" = as arranged in the admin panel
   const [search, setSearch]         = useState("");
   const [error, setError]           = useState("");
   const skipNextFetch               = useRef(hasInitialData);
   const isFirstReset                = useRef(true);
+
+  // ── Images tab (college visit albums) ──
+  const [colleges, setColleges]         = useState(initialColleges?.visits || []);
+  const [collegePage, setCollegePage]   = useState(1);
+  const [collegePages, setCollegePages] = useState(initialColleges?.pagination?.totalPages ?? 1);
+  const [collegeTotal, setCollegeTotal] = useState(initialColleges?.pagination?.total ?? 0);
+  const [collegeLoading, setCollegeLoading] = useState(false);
+  const [collegeError, setCollegeError] = useState("");
+  const collegesLoaded = useRef(!!initialColleges);
+
+  // Tab is kept in the address (/events?tab=images) so it can be shared and survives a refresh.
+  const setActiveTab = (key) => {
+    setActiveTabRaw(key);
+    try { window.history.replaceState(null, "", key === "images" ? "/events?tab=images" : "/events"); } catch { /* ignore */ }
+  };
+
+  // Colleges: load page 1 if the server didn't, then more on "Load More".
+  useEffect(() => {
+    if (activeTab !== "images") return;
+    if (collegePage === 1 && collegesLoaded.current) return;
+    let cancelled = false;
+    (async () => {
+      setCollegeLoading(true); setCollegeError("");
+      try {
+        const res = await fetch(`${COLLEGES_API}?page=${collegePage}&limit=${COLLEGES_LIMIT}`);
+        if (!res.ok) throw new Error(String(res.status));
+        const data = (await res.json())?.data || {};
+        if (cancelled) return;
+        const list = Array.isArray(data.visits) ? data.visits : [];
+        setColleges((prev) => (collegePage === 1 ? list : [...prev, ...list]));
+        setCollegePages(data.pagination?.totalPages ?? 1);
+        setCollegeTotal(data.pagination?.total ?? list.length);
+        collegesLoaded.current = true;
+      } catch {
+        if (!cancelled) setCollegeError("Unable to load photos. Please try again later.");
+      } finally {
+        if (!cancelled) setCollegeLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [activeTab, collegePage]);
 
   // Reset page and clear media list on filter or search changes
   useEffect(() => {
@@ -275,7 +321,7 @@ export default function EventsPage({ initialData }) {
     }
     setPage(1);
     setMedia([]);
-  }, [activeTab, sortOrder, search]);
+  }, [sortOrder, search]);
 
   useEffect(() => {
     // Skip the very first fetch when the server already supplied page 1 (default filters)
@@ -287,13 +333,11 @@ export default function EventsPage({ initialData }) {
     async function fetchMedia() {
       setLoading(true); setError("");
       try {
-        // The API filters one media_type per request — a tab with several types
-        // (Videos = video + youtube) fetches each and merges them in date order.
-        const tab = MEDIA_TABS.find((t) => t.key === activeTab);
-        const types = activeTab === "all" ? [null] : (tab?.types ?? [activeTab]);
-        const responses = await Promise.all(types.map(async (type) => {
+        // The API filters one media_type per request — Videos (video + youtube)
+        // fetches each and merges them.
+        const responses = await Promise.all(VIDEO_TYPES.map(async (type) => {
           const params = new URLSearchParams({ page: String(page), limit: String(DEFAULT_LIMIT), sort: sortOrder });
-          if (type) params.set("media_type", type);
+          params.set("media_type", type);
           if (search.trim()) params.set("search", search.trim());
           let response = await fetch(`${API_BASE}?${params.toString()}`);
           if (!response.ok && sortOrder === "order") {
@@ -334,7 +378,10 @@ export default function EventsPage({ initialData }) {
     }
     fetchMedia();
     return () => { cancelled = true; };
-  }, [page, activeTab, sortOrder, search]);
+  }, [page, sortOrder, search]);
+
+  const isImages = activeTab === "images";
+  const photoTotal = colleges.reduce((sum, v) => sum + (v.photo_count || 0), 0);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans mt-20">
@@ -362,14 +409,17 @@ export default function EventsPage({ initialData }) {
         <div className="w-full mx-auto px-4 md:px-15 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 
           {/* Tabs */}
-          <div className="grid w-full sm:w-[28rem] grid-cols-3 gap-1 rounded-full border border-slate-200/80 bg-slate-100/90 p-1 shadow-sm">
+          <div role="tablist" aria-label="Events & Media" className="grid w-full sm:w-80 grid-cols-2 gap-1 rounded-full border border-slate-200/80 bg-slate-100/90 p-1 shadow-sm">
             {MEDIA_TABS.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.key;
               return (
                 <button
                   key={tab.key}
-                  onClick={() => { setActiveTab(tab.key); setPage(1); }}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.key)}
                   className={`relative flex h-9 w-full items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition-all duration-200 ${
                     active
                       ? "text-white"
@@ -392,7 +442,12 @@ export default function EventsPage({ initialData }) {
             })}
           </div>
 
-          {/* Search + Sort */}
+          {/* Search + Sort (videos) */}
+          {isImages ? (
+            <p className="text-xs text-slate-400 sm:text-right">
+              Photos from Career Mitra sessions at colleges — open a college to see all its photos.
+            </p>
+          ) : (
           <div className="flex items-center gap-2 sm:justify-end">
             <div className="relative flex-1 sm:flex-none">
               <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300 text-[11px]" />
@@ -414,17 +469,56 @@ export default function EventsPage({ initialData }) {
               <option value="oldest">Oldest</option>
             </select>
           </div>
+          )}
         </div>
       </div>
 
       {/* ── Content ── */}
       <main className="w-full mx-auto px-4 md:px-15 py-8">
 
+        {isImages ? (
+          /* ── Images: one collage card per college → college page ── */
+          <section aria-label="College visit photos">
+            {!collegeError && colleges.length > 0 && (
+              <p className="text-xs text-slate-400 mb-5">
+                <span className="font-semibold text-slate-600">{collegeTotal}</span> college{collegeTotal === 1 ? "" : "s"}
+                {collegePage >= collegePages && <> · <span className="font-semibold text-slate-600">{photoTotal}</span> photos</>}
+              </p>
+            )}
+            {collegeError ? (
+              <div className="rounded-2xl border border-red-100 bg-red-50 p-10 text-center">
+                <p className="font-semibold text-red-500 text-sm">{collegeError}</p>
+                <p className="mt-1 text-xs text-slate-400">Please refresh or try again later.</p>
+              </div>
+            ) : colleges.length === 0 && !collegeLoading ? (
+              <div className="rounded-2xl border border-slate-100 bg-white p-14 text-center">
+                <p className="font-semibold text-slate-400 text-sm">No photos yet.</p>
+                <p className="mt-1 text-xs text-slate-300">Photos from our college visits will appear here soon.</p>
+              </div>
+            ) : (
+              <ul className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {colleges.map((v, i) => (
+                  <li key={v.id || v.slug}><CollegeCard v={v} priority={i < 4} /></li>
+                ))}
+                {collegeLoading && Array.from({ length: 4 }).map((_, i) => <li key={`s${i}`}><MediaSkeleton /></li>)}
+              </ul>
+            )}
+            {!collegeLoading && !collegeError && collegePage < collegePages && (
+              <div className="flex justify-center mt-10 mb-6">
+                <button type="button" onClick={() => setCollegePage((p) => p + 1)}
+                  className="px-8 py-3 bg-white text-orange-600 border-2 border-orange-500 rounded-xl font-bold hover:bg-orange-500 hover:text-white hover:scale-[1.02] transform transition duration-200 shadow-sm">
+                  Load More
+                </button>
+              </div>
+            )}
+          </section>
+        ) : (
+        <>
         {/* Count line */}
         {!loading && !error && media.length > 0 && (
           <p className="text-xs text-slate-400 mb-5">
             Showing <span className="font-semibold text-slate-600">{media.length}</span> of{" "}
-            <span className="font-semibold text-slate-600">{totalCount}</span> items
+            <span className="font-semibold text-slate-600">{totalCount}</span> videos
           </p>
         )}
 
@@ -440,7 +534,7 @@ export default function EventsPage({ initialData }) {
             </motion.div>
           ) : (
             <motion.div
-              key={`grid-${activeTab}-${page}-${search}`}
+              key={`grid-videos-${page}-${search}`}
               className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
               initial={hasInitialData && page === 1 ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -449,8 +543,8 @@ export default function EventsPage({ initialData }) {
             >
               {media.length === 0 && !loading ? (
                 <div className="col-span-full rounded-2xl border border-slate-100 bg-white p-14 text-center">
-                  <p className="font-semibold text-slate-400 text-sm">No media found.</p>
-                  <p className="mt-1 text-xs text-slate-300">Try adjusting your filters.</p>
+                  <p className="font-semibold text-slate-400 text-sm">No videos found.</p>
+                  <p className="mt-1 text-xs text-slate-300">Try a different search.</p>
                 </div>
               ) : (
                 <>
@@ -474,6 +568,8 @@ export default function EventsPage({ initialData }) {
               Load More
             </button>
           </div>
+        )}
+        </>
         )}
 
         {/* ── PDF Content Document Section ── */}

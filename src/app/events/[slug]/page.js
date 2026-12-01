@@ -78,10 +78,30 @@ export default async function CollegeVisitPage({ params }) {
         ...(p.width && { width: p.width, height: p.height }),
       })),
     },
+    // The visit itself as an event (only when the admin set a visit date — events need one).
+    v.visit_date && {
+      "@context": "https://schema.org",
+      "@type": "EducationEvent",
+      name: `Career Mitra career guidance session at ${v.college_name}`,
+      description: metaDescriptionFor(v),
+      url,
+      startDate: String(v.visit_date).slice(0, 10),
+      endDate: String(v.visit_date).slice(0, 10),
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      location: {
+        "@type": "Place",
+        name: v.college_name,
+        address: v.location || v.college_name,
+      },
+      organizer: { "@type": "Organization", name: "Career Mitra", url: SITE_URL },
+      ...(photos.length && { image: photos.slice(0, 5).map((p) => p.src) }),
+      isAccessibleForFree: true,
+    },
     generateBreadcrumbSchema([
       { name: "Home", item: "/" },
-      { name: "College Visits", item: "/college-visits" },
-      { name: v.college_name, item: `/college-visits/${v.slug}` },
+      { name: "Events & Media", item: "/events" },
+      { name: v.college_name, item: `/events/${v.slug}` },
     ]),
   ].filter(Boolean);
 
@@ -97,7 +117,7 @@ export default async function CollegeVisitPage({ params }) {
           <nav aria-label="Breadcrumb" className="w-full mx-auto px-4 md:px-15 py-2.5 flex items-center gap-1.5 text-[11px] text-gray-400 overflow-hidden whitespace-nowrap">
             <Link href="/" className="hover:text-orange-500 shrink-0">Home</Link>
             <span className="text-gray-300 shrink-0">›</span>
-            <Link href="/college-visits" className="hover:text-orange-500 shrink-0">College Visits</Link>
+            <Link href="/events?tab=images" className="hover:text-orange-500 shrink-0">Events &amp; Media</Link>
             <span className="text-gray-300 shrink-0">›</span>
             <span className="text-gray-500 truncate min-w-0">{v.college_name}</span>
           </nav>
@@ -137,7 +157,7 @@ export default async function CollegeVisitPage({ params }) {
             <section aria-label="More college visits" className="mt-14">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-lg font-bold text-slate-900">More college visits</h2>
-                <Link href="/college-visits" className="text-sm font-semibold text-orange-600 hover:underline">View all →</Link>
+                <Link href="/events?tab=images" className="text-sm font-semibold text-orange-600 hover:underline">View all →</Link>
               </div>
               <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {more.map((m) => <li key={m.id}><CollegeCard v={m} /></li>)}
