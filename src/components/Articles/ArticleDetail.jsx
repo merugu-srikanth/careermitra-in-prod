@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback, useMemo, useSyncExternalStore } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, useSyncExternalStore, Fragment } from "react";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
 import DOMPurify from "isomorphic-dompurify";
@@ -26,6 +26,63 @@ const useIsDesktop = () => useSyncExternalStore(
   () => window.matchMedia(DESKTOP_QUERY).matches,
   () => null // server render: unknown → no ad yet (avoids hydration mismatch)
 );
+
+/* ── In-article (body) ads ── */
+// AdSense units "Article Body 01–07" (desktop / mobile) — used in order, one per insertion point.
+const BODY_AD_SLOTS = {
+  desktop: ["7874495162", "2742634165", "6881636833", "4455171088", "5069414605", "3756332933", "3944035199"],
+  mobile:  ["3892898455", "1653747929", "9340666256", "2528293009", "7377295006", "2591872186", "5373501088"],
+};
+const AD_FIRST_AFTER_WORDS = 200;  // first ad after ~200 words of text
+const AD_GAP_WORDS         = 400;  // then one every ~400 words
+const AD_MIN_WORDS_LEFT    = 150;  // no ad if less text than this remains below it
+
+const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+const TEXT_BLOCKS = new Set(["p", "ul", "ol", "blockquote"]);
+const countWords = (html) => (html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").match(/\S+/g) || []).length;
+
+/**
+ * Splits article HTML into segments so an ad can go between them.
+ * An ad goes only after a top-level <p> that is followed by another <p> — never next to a
+ * heading, inside/next to a table or list, or near the end. Pure string work, so the server
+ * and the browser produce the same result.
+ */
+function splitForAds(html, maxAds) {
+  if (!html || maxAds <= 0) return [html || ""];
+  const tagRe = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/g;
+  const blocks = [];
+  let depth = 0, start = 0, name = "", m;
+  while ((m = tagRe.exec(html))) {
+    if (!m[2]) continue; // comment
+    const closing = m[1] === "/", tag = m[2].toLowerCase();
+    const selfClosed = VOID_TAGS.has(tag) || m[3].trim().endsWith("/");
+    if (closing) {
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) { blocks.push({ tag: name, html: html.slice(start, tagRe.lastIndex) }); start = tagRe.lastIndex; }
+    } else if (selfClosed) {
+      if (depth === 0) { blocks.push({ tag, html: html.slice(start, tagRe.lastIndex) }); start = tagRe.lastIndex; }
+    } else {
+      if (depth === 0) name = tag;
+      depth++;
+    }
+  }
+  if (start < html.length) blocks.push({ tag: "", html: html.slice(start) });
+
+  const words = blocks.map((b) => (TEXT_BLOCKS.has(b.tag) ? countWords(b.html) : 0));
+  let wordsLeft = words.reduce((a, b) => a + b, 0);
+  const parts = [];
+  let cur = "", since = 0, need = AD_FIRST_AFTER_WORDS;
+  blocks.forEach((b, i) => {
+    cur += b.html;
+    since += words[i];
+    wordsLeft -= words[i];
+    if (b.tag === "p" && blocks[i + 1]?.tag === "p" && since >= need && wordsLeft >= AD_MIN_WORDS_LEFT && parts.length < maxAds) {
+      parts.push(cur); cur = ""; since = 0; need = AD_GAP_WORDS;
+    }
+  });
+  parts.push(cur);
+  return parts;
+}
 
 /* ── Helpers ── */
 const toSlug = (name = "", apiSlug = "") =>
@@ -456,6 +513,12 @@ export default function ArticleDetail({ initialArticle = null }) {
   const shareRef = useRef(null);
   const { ttsState, speak, pause, resume, stop } = useTTS();
   const isDesktop = useIsDesktop();
+  const bodySlots = isDesktop ? BODY_AD_SLOTS.desktop : BODY_AD_SLOTS.mobile;
+  // null until the browser knows the screen size → plain body (same as the server HTML), then ads are added
+  const bodyParts = useMemo(
+    () => (isDesktop === null || !processedHtml ? null : splitForAds(processedHtml, bodySlots.length)),
+    [processedHtml, isDesktop, bodySlots.length]
+  );
 
   useEffect(() => {
     const handleOutsideClick = (e) => {
@@ -653,7 +716,9 @@ export default function ArticleDetail({ initialArticle = null }) {
         {/* Header ad (Header-Resp) — laptop: above the breadcrumb */}
         {isDesktop === true && (
           <div className="w-full mx-auto px-4 md:px-15 pb-4">
-            <AdSenseUnit key={`d-${adKey}`} slot="1610470183" />
+            <div className="mx-auto max-w-[1200px] text-center">
+              <AdSenseUnit key={`d-${adKey}`} slot="1610470183" />
+            </div>
           </div>
         )}
 
@@ -887,8 +952,19 @@ export default function ArticleDetail({ initialArticle = null }) {
                 ref={contentRef}
                 className="article-body"
                 style={readingMode ? { fontSize: "1.1rem", lineHeight: "1.95", letterSpacing: "0.01em" } : undefined}
-                dangerouslySetInnerHTML={{ __html: processedHtml }}
-              />
+                {...(!bodyParts || bodyParts.length < 2 ? { dangerouslySetInnerHTML: { __html: processedHtml } } : {})}
+              >
+                {bodyParts && bodyParts.length > 1 && bodyParts.map((html, i) => (
+                  <Fragment key={i}>
+                    <div dangerouslySetInnerHTML={{ __html: html }} />
+                    {i < bodyParts.length - 1 && (
+                      <div className="my-6 min-h-[100px]">
+                        <AdSenseUnit key={`${isDesktop ? "d" : "m"}-${adKey}-${i}`} slot={bodySlots[i]} />
+                      </div>
+                    )}
+                  </Fragment>
+                ))}
+              </div>
 
               {/* Tags */}
               {article.tags?.length > 0 && (
@@ -988,7 +1064,17 @@ export default function ArticleDetail({ initialArticle = null }) {
                     <p className="text-xs font-bold text-gray-700 uppercase tracking-wider">Related Articles</p>
                   </div>
                   <div>
-                    {related.map(a => <RelatedCard key={a._id} article={a} />)}
+                    {related.map((a, i) => (
+                      <Fragment key={a._id}>
+                        <RelatedCard article={a} />
+                        {/* Sidebar-01 ad — laptop only, after the 3rd related article (at the end if there are fewer) */}
+                        {isDesktop === true && i === Math.min(2, related.length - 1) && (
+                          <div className="my-4 min-h-[100px]">
+                            <AdSenseUnit key={`sb-${adKey}`} slot="8664505684" />
+                          </div>
+                        )}
+                      </Fragment>
+                    ))}
                   </div>
                 </div>
               )}

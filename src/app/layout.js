@@ -1,3 +1,4 @@
+import SiteHeaderAd from "@/components/Ads/SiteHeaderAd";
 import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
 import Script from "next/script";
@@ -110,7 +111,7 @@ export default async function RootLayout({ children }) {
             <BlogProvider>
               <ToastContainer position="top-right" autoClose={5000} />
               <Navbar initialCategories={footerCategories} />
-              <main>{children}</main>
+              <SiteHeaderAd>{children}</SiteHeaderAd>
               <Footer initialCategories={footerCategories} />
               <FloatingChatSupport />
               <FirebaseNotificationHelper />

@@ -9,6 +9,7 @@ import { generateCollectionPageSchema, generateItemListSchema } from "../../util
 import blogFallback from "../../assets/blog-sample.png";
 import { useBlogs } from "../../context/BlogContext";
 import NotFoundPage from "../../components/NotFoundPage";
+import ListAd from "../Ads/ListAd";
 
 const API_BASE = "https://careermitra.in/api";
 const PAGE_SIZE = 9;
@@ -493,6 +494,8 @@ export default function ArticleList({ initialFilterData = null, initialArticles 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {visibleArticles.map(a => <ArticleCard key={a._id} article={a} />)}
               </div>
+              {/* Ad above "Load More" — kept well clear of the button so nobody taps it by accident */}
+              {visibleArticles.length >= 6 && <ListAd adKey={filterKey} className="mt-8 mb-10" />}
               {hasMore && (
                 <div className="flex justify-center mt-8">
                   <button
