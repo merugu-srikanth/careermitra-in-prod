@@ -23,7 +23,7 @@ export default function ListAd({ adKey, className = "" }) {
   );
   if (isDesktop === null) return null;
   return (
-    <div className={`min-h-[100px] ${className}`}>
+    <div className={`mx-auto w-full max-w-[970px] min-h-[100px] text-center ${className}`}>
       <AdSenseUnit key={`${isDesktop ? "d" : "m"}-${adKey}`} slot={isDesktop ? SLOT.desktop : SLOT.mobile} />
     </div>
   );
