@@ -11,7 +11,7 @@ import {
   FaHome, FaInfoCircle, FaBlog, FaPhoneAlt,
   FaSignInAlt, FaSignOutAlt, FaTachometerAlt,
   FaLinkedin, FaTwitter, FaWhatsapp,
-  FaFacebook, FaYoutube, FaChevronDown, FaTimes, FaBars,
+  FaFacebook, FaYoutube, FaInstagram, FaChevronDown, FaTimes, FaBars,
   FaUser, FaEnvelope, FaBell, FaCalendarAlt,
   FaBriefcase, FaGraduationCap, FaSearch, FaBookOpen, FaCompass,
   FaRocket, FaTools
@@ -424,6 +424,16 @@ export default function Navbar({ initialCategories = null }) {
               >
                 <FaYoutube size={19} className="text-red-500" />
               </a>
+              <a
+                href="https://www.instagram.com/career_mitra_official"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Careermitra Instagram"
+                className="inline-flex items-center justify-center rounded-xl border border-pink-500/30 bg-pink-500/10 p-2 text-pink-600 transition-all duration-200 hover:border-pink-500 hover:bg-pink-500/20"
+                title="Instagram"
+              >
+                <FaInstagram size={19} className="text-pink-600" />
+              </a>
             </div>
           </div>
 
@@ -717,6 +727,29 @@ export default function Navbar({ initialCategories = null }) {
                     <div className="bg-slate-900 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap shadow-xl flex items-center gap-1.5 border border-slate-700/50">
                       <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
                       <span>YouTube Channel</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="w-px h-5 bg-slate-200/60" />
+
+                {/* Instagram Link */}
+                <div className="relative group flex items-center justify-center">
+                  <a
+                    href="https://www.instagram.com/career_mitra_official"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-9 h-9 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-600 transition-all duration-200 flex items-center justify-center shadow-3xs"
+                    aria-label="Instagram"
+                  >
+                    <FaInstagram size={17} />
+                  </a>
+                  {/* Tooltip with Arrow */}
+                  <div className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-2.5 z-50 opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-200 ease-out flex flex-col items-center">
+                    <div className="w-2 h-2 bg-slate-900 rotate-45 -mb-1 shadow-xs border-t border-l border-slate-700/50" />
+                    <div className="bg-slate-900 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap shadow-xl flex items-center gap-1.5 border border-slate-700/50">
+                      <span className="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse" />
+                      <span>Instagram</span>
                     </div>
                   </div>
                 </div>
@@ -1164,6 +1197,16 @@ export default function Navbar({ initialCategories = null }) {
                     aria-label="YouTube Channel"
                   >
                     <FaYoutube size={15} />
+                  </a>
+                  <a
+                    href="https://www.instagram.com/career_mitra_official"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-8 h-8 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center transition-colors hover:bg-pink-100"
+                    title="Instagram"
+                    aria-label="Instagram"
+                  >
+                    <FaInstagram size={15} />
                   </a>
                 </div>
               </div>

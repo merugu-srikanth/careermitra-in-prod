@@ -1,6 +1,6 @@
 "use client";
 
-import { FaBell, FaSignInAlt, FaUserPlus, FaYoutube, FaWhatsapp, FaMapMarkerAlt, FaDirections } from "react-icons/fa";
+import { FaBell, FaSignInAlt, FaUserPlus, FaYoutube, FaInstagram, FaWhatsapp, FaMapMarkerAlt, FaDirections } from "react-icons/fa";
 import { HiOutlineArrowRight } from "react-icons/hi";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -50,26 +50,21 @@ export default function Footer({ initialCategories = null }) {
       })
       .catch(() => { });
   }, [initialCategories]);
-  // URLs kept in sync with Navbar.jsx's navLinks / dropdown entries.
+  // Every navbar item (same order as Navbar.jsx navLinks, Explore dropdown included). The Government Jobs
+  // article categories are not repeated here — they have their own "Popular Categories" section above.
   const quickLinks = [
     { label: "Home", to: "/" },
-        { label: "Internships / SkillUps", to: "/internships" },
-
-    { label: "About Us", to: "/about-us" },
-        { label: "Latest Job Notifications", to: "/latest-job-notifications" },
-
-    { label: "Our Team", to: "/meet-our-team" },
-    // { label: "Latest Job Notifications", to: "/latest-job-notifications" },
+    { label: "Latest Job Notifications", to: "/latest-job-notifications" },
+    { label: "Internships / SkillUps", to: "/internships" },
     { label: "PG Entrance", to: "/pg-entrance" },
-    { label: "Digital Presence", to: "/digital-presence" },
     { label: "Government Jobs", to: "/government-jobs" },
+    // Navbar → Explore dropdown
+    { label: "Digital Presence", to: "/digital-presence" },
+    { label: "Our Team", to: "/meet-our-team" },
+    { label: "Events & Media", to: "/events" },
     { label: "Contact Us", to: "/contact-us" },
-
-    // { label: "Terms of Service", to: "/terms-of-service" },
-    // { label: "Privacy Policy", to: "/privacy-policy" },
-    // { label: "Disclaimer", to: "/disclaimer" },
-    // { label: "Editorial Policy", to: "/editorial-policy" },
-    // { label: "Correction Policy", to: "/correction-policy" },
+    { label: "About Us", to: "/about-us" },
+    { label: "Tools", to: "/tools/exam-image-compressor" },
   ];
 
   const accountLinks = [
@@ -162,7 +157,7 @@ export default function Footer({ initialCategories = null }) {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-8 md:items-start">
           <section className="md:col-span-4">
             <img src={logo.src || logo} alt="Careermitra Logo" className="block mx-auto sm:mx-0 h-16 w-auto sm:h-20" />
-            <p className="mt-3 max-w-sm mx-auto sm:mx-0 text-center sm:text-left text-sm leading-relaxed text-slate-300">
+            <p className="mt-3 max-w-sm mx-auto sm:mx-0 text-center sm:text-left text-sm leading-relaxe md:text-justify text-slate-300">
               CareerMitra offers services that assist students, graduates, and job seekers in finding out more about government jobs, PG entrance exam updates, internships, and skills development. To students and qualified alumni who have startup ideas, it offers web development and digital marketing assistance to make their ideas turn into real businesses. Whether you are getting ready for your next job or starting something of your own, CareerMitra gives you the information and support to take the next step.
             </p>
 
@@ -186,18 +181,18 @@ export default function Footer({ initialCategories = null }) {
           <section className="md:col-span-4 md:pt-2">
             <h3 className="text-base font-bold text-white">Get in Touch</h3>
             <div className="mt-2 h-0.5 w-14 rounded-full bg-linear-to-r from-orange-500 to-amber-400" />
-            <div className="mt-4 grid grid-cols-2 gap-3 max-w-sm mx-auto sm:mx-0">
+            <div className="mt-4 grid grid-cols-3 gap-2 max-w-md mx-auto sm:mx-0">
               <a
                 href="https://www.youtube.com/@Career_Mitra_Official"
                 target="_blank"
                 rel="nofollow noopener noreferrer"
                 aria-label="Careermitra YouTube Channel"
-                className="group flex items-center gap-3 rounded-xl border border-red-500/40 bg-red-600/10 px-3 py-2.5 text-red-400 transition-all duration-200 hover:-translate-y-0.5 hover:border-red-500 hover:bg-red-600/20 hover:text-red-300 min-w-0"
+                className="group flex flex-col items-center justify-center gap-1.5 text-center rounded-xl border border-red-500/40 bg-red-600/10 px-1.5 md:max-lg:px-1 py-3 text-red-400 transition-all duration-200 hover:-translate-y-0.5 hover:border-red-500 hover:bg-red-600/20 hover:text-red-300 min-w-0"
               >
-                <FaYoutube size={24} className="shrink-0 text-red-500 group-hover:text-red-400" />
-                <div className="flex flex-col items-start leading-tight text-left min-w-0">
-                  <span className="text-sm font-black text-white truncate max-w-full">YouTube</span>
-                  <span className="block text-xs font-medium text-red-400 truncate max-w-full">Watch &amp; subscribe</span>
+                <FaYoutube size={22} className="shrink-0 text-red-500 group-hover:text-red-400" />
+                <div className="flex flex-col items-center leading-tight text-center min-w-0 w-full">
+                  <span className="text-[11px] min-[420px]:text-[13px] lg:text-sm md:max-lg:text-[10px] font-black text-white max-w-full">YouTube</span>
+                  <span className="block text-[10px] min-[420px]:text-[11px] lg:text-xs md:max-lg:text-[9px] font-medium text-red-400 max-w-full">Subscribe</span>
                 </div>
               </a>
 
@@ -206,12 +201,26 @@ export default function Footer({ initialCategories = null }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Chat with Careermitra on WhatsApp"
-                className="group flex items-center gap-3 rounded-xl border border-green-500/40 bg-green-600/10 px-3 py-2.5 text-green-400 transition-all duration-200 hover:-translate-y-0.5 hover:border-green-500 hover:bg-green-600/20 hover:text-green-300 min-w-0"
+                className="group flex flex-col items-center justify-center gap-1.5 text-center rounded-xl border border-green-500/40 bg-green-600/10 px-1.5 md:max-lg:px-1 py-3 text-green-400 transition-all duration-200 hover:-translate-y-0.5 hover:border-green-500 hover:bg-green-600/20 hover:text-green-300 min-w-0"
               >
-                <FaWhatsapp size={24} className="shrink-0 text-green-500 group-hover:text-green-400" />
-                <div className="flex flex-col items-start leading-tight text-left min-w-0">
-                  <span className="text-sm font-black text-white truncate max-w-full">WhatsApp</span>
-                  <span className="block text-xs font-medium text-green-400 truncate max-w-full">Chat with us</span>
+                <FaWhatsapp size={22} className="shrink-0 text-green-500 group-hover:text-green-400" />
+                <div className="flex flex-col items-center leading-tight text-center min-w-0 w-full">
+                  <span className="text-[11px] min-[420px]:text-[13px] lg:text-sm md:max-lg:text-[10px] font-black text-white max-w-full">WhatsApp</span>
+                  <span className="block text-[10px] min-[420px]:text-[11px] lg:text-xs md:max-lg:text-[9px] font-medium text-green-400 max-w-full">Chat with us</span>
+                </div>
+              </a>
+
+              <a
+                href="https://www.instagram.com/career_mitra_official"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Careermitra on Instagram"
+                className="group flex flex-col items-center justify-center gap-1.5 text-center rounded-xl border border-pink-500/40 bg-pink-600/10 px-1.5 md:max-lg:px-1 py-3 text-pink-400 transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-500 hover:bg-pink-600/20 hover:text-pink-300 min-w-0"
+              >
+                <FaInstagram size={22} className="shrink-0 text-pink-500 group-hover:text-pink-400" />
+                <div className="flex flex-col items-center leading-tight text-center min-w-0 w-full">
+                  <span className="text-[11px] min-[420px]:text-[13px] lg:text-sm md:max-lg:text-[10px] font-black text-white max-w-full">Instagram</span>
+                  <span className="block text-[10px] min-[420px]:text-[11px] lg:text-xs md:max-lg:text-[9px] font-medium text-pink-400 max-w-full">Follow us</span>
                 </div>
               </a>
             </div>

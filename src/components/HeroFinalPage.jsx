@@ -24,6 +24,7 @@ import {
     FaCogs,
     FaChartBar,
     FaRocket,
+    FaCompressArrowsAlt,
 } from "react-icons/fa";
 import { GrAnnounce } from "react-icons/gr";
 import HeroVideoModal from "./HeroVideoModal";
@@ -99,6 +100,19 @@ const CARDS = [
         link: "/pg-entrance",
     },
     {
+        id: 6,
+        title: "Exam Photo & Signature Compressor",
+        icon: FaCompressArrowsAlt,
+        iconBg: "#ffe4e6",
+        iconColor: "#e11d48",
+        cornerGlow: "radial-gradient(circle at top right, rgba(244, 63, 94, 0.16) 0%, rgba(244, 63, 94, 0.04) 50%, transparent 70%)",
+        btnGrad: "linear-gradient(135deg, #e11d48, #f43f5e)",
+        description:
+            "Resize and compress your photo and signature to the exact KB size exam forms ask for. Free.",
+        button: "Try Free Tool",
+        link: "/tools/exam-image-compressor",
+    },
+    {
         id: 5,
         title: "Digital Presence",
         icon: FaRocket,
@@ -110,7 +124,6 @@ const CARDS = [
             "Websites, CRM and digital marketing to launch your business online with confidence.",
         button: "Explore Now",
         link: "/digital-presence",
-        horizontal: true, // wide card at the bottom: text left, button right
     },
 ];
 
@@ -572,7 +585,7 @@ function FeatureCard({ card, className = "" }) {
             onKeyDown={onKey}
             role="link"
             tabIndex={0}
-            className={`${className} relative flex flex-col justify-between overflow-hidden cursor-pointer group transition-all duration-300 hover:-translate-y-1 p-3.5 sm:p-4 rounded-2xl`}
+            className={`${className} relative flex flex-col justify-between overflow-hidden cursor-pointer group transition-all duration-300 hover:-translate-y-1 p-2.5 sm:p-3 rounded-2xl`}
             style={{
                 background: `linear-gradient(160deg, #ffffff 55%, ${card.iconBg}aa 100%)`,
                 border: `1px solid ${accent}22`,
@@ -596,17 +609,17 @@ function FeatureCard({ card, className = "" }) {
 
             <div className="relative z-10 text-left">
                 {/* {iconBox("w-9 h-9 sm:w-10 sm:h-10 mb-2.5 sm:mb-3")} */}
-                <h3 className="text-[13px] sm:text-[15px] font-extrabold text-slate-900 leading-tight">
+                <h3 className="text-[12.5px] sm:text-sm font-extrabold text-slate-900 leading-tight">
                     {card.title}
                 </h3>
-                <p className="mt-1 text-[11px] sm:text-xs text-slate-500 leading-relaxed line-clamp-3">
+                <p className="mt-0.5 text-[10.5px] sm:text-[11px] text-slate-500 leading-snug line-clamp-3">
                     {card.description}
                 </p>
             </div>
 
-            <div className="relative z-10 mt-3 sm:mt-4">
+            <div className="relative z-10 mt-1.5 sm:mt-2">
                 <span
-                    className="hero-card-btn relative w-full flex items-center justify-center gap-1.5 overflow-hidden py-2 sm:py-2.5 text-white text-[11px] sm:text-xs font-bold rounded-xl transition-all duration-300 group-hover:-translate-y-0.5 group-hover:scale-[1.02]"
+                    className="hero-card-btn relative w-full flex items-center justify-center gap-1.5 overflow-hidden py-1.5 text-white text-[11px] font-bold rounded-xl transition-all duration-300 group-hover:-translate-y-0.5 group-hover:scale-[1.02]"
                     style={{
                         background: card.btnGrad,
                         "--btn-glow": `${accent}99`,
@@ -841,8 +854,8 @@ export default function HeroFinalPage({ initialAnnouncements = [] }) {
                       }
                     `}</style>
 
-                    {/* 2 cards per row; Digital Presence is the wide card at the bottom */}
-                    <div className="grid grid-cols-2 gap-3">
+                    {/* 2 cards per row (6 cards = 3 rows) */}
+                    <div className="grid grid-cols-2 gap-2">
                         {dynamicCards.map((card) => (
                             <FeatureCard key={card.id} card={card} className={card.horizontal ? "col-span-2" : ""} />
                         ))}

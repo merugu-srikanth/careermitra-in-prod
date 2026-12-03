@@ -39,7 +39,8 @@ export function generateOrganizationSchema(customData = {}) {
       "https://www.facebook.com/careermitra.in",
       "https://twitter.com/CareerMitraaa",
       "https://www.linkedin.com/company/careermitra",
-      "https://www.youtube.com/@Career_Mitra_Official"
+      "https://www.youtube.com/@Career_Mitra_Official",
+      "https://www.instagram.com/career_mitra_official"
     ],
     "contactPoint": customData.contactPoint || {
       "@type": "ContactPoint",
