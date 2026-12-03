@@ -87,6 +87,8 @@ export default async function RootLayout({ children }) {
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4115444466556482"
+          // Google's sticky "anchor" ads only at the bottom — at the top they cover the navbar and leave a gap
+          data-overlays="bottom"
           crossOrigin="anonymous"
         />
       </head>
