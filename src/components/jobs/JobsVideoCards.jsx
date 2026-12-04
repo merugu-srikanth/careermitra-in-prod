@@ -8,7 +8,7 @@ import HeroVideoModal from "@/components/HeroVideoModal";
 export const JOB_VIDEOS = [
   {
     id: "7ZL02eeLbqo",
-    title: "How to Register on NATS Portal 2026 | Student Registration Step by Step | APAAR ID, OTP & e-KYC",
+    title: "Want an Apprenticeship Job? NATS Registration Is Your First Step  | APAAR ID, OTP & e-KYC",
   },
   {
     id: "3ZCXBl4jx5w",
