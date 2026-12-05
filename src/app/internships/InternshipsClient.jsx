@@ -237,7 +237,14 @@ export default function InternshipsClient({
   return (
     <div className="min-h-screen bg-linear-to-br from-orange-50/40 via-white to-green-50/20 font-sans">
       {activeTab === "internships" ? (
-        <InternshipFinder initialInternships={initialInternships} switcher={switcher} />
+        <>
+          <InternshipFinder initialInternships={initialInternships} switcher={switcher} />
+
+          {/* Internship guide article below the list */}
+          <div className="w-full mx-auto px-4 md:px-8 xl:px-15 pt-8 pb-16">
+            <InternshipGuideContent />
+          </div>
+        </>
       ) : (
         <SkillupFinder
           items={allSkillups.length > 0 ? allSkillups : skillupsList}
