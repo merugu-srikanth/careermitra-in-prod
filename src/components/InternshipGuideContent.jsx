@@ -16,8 +16,10 @@ import {
   FaExclamationCircle,
   FaChevronRight
 } from "react-icons/fa";
+import ContentAd from "@/components/Ads/ContentAd";
 
-export default function InternshipGuideContent() {
+/** `showAds` — ads between sections (about every 200 words, none in the FAQs). */
+export default function InternshipGuideContent({ showAds = false }) {
   const [activeFAQ, setActiveFAQ] = useState(null);
 
   const toggleFAQ = (index) => {
@@ -155,6 +157,8 @@ export default function InternshipGuideContent() {
             </div>
           </section>
 
+          {showAds && <ContentAd index={0} className="" />}
+
           {/* Section 3: Why it Matters */}
           <section id="why-important" className="space-y-6 scroll-mt-24">
             <div className="text-center md:text-left">
@@ -221,6 +225,8 @@ export default function InternshipGuideContent() {
               ))}
             </div>
           </section>
+
+          {showAds && <ContentAd index={1} className="" />}
 
           {/* Section 5: Comparisons */}
           <section id="comparisons" className="space-y-6 scroll-mt-24">
@@ -380,6 +386,8 @@ export default function InternshipGuideContent() {
               </div>
             </div>
           </section>
+
+          {showAds && <ContentAd index={2} className="" />}
 
           {/* Section 7: Government Internships */}
           <section id="gov-opportunities" className="space-y-6 scroll-mt-24">

@@ -8,6 +8,7 @@ import {
   FaExternalLinkAlt, FaYoutube, FaSearch, FaChevronLeft, FaChevronRight
 } from "react-icons/fa";
 import CollegeCard from "./CollegeCard";
+import ContentAd from "@/components/Ads/ContentAd";
 
 import { generateWebPageSchema } from '@/utils/schemaHelpers';
 
@@ -591,8 +592,10 @@ export default function EventsPage({ initialData, initialColleges, initialTab = 
             A search bar is also provided for viewers to find specific content fast. This helps busy job seekers who want quick answers without wasting time. This page is useful for anyone who wants more than job alerts.
           </p>
           
+          <ContentAd index={0} className="my-6" />
+
           <p className="bl-doc-p">
-            Career Mitra shares news about <Link href="/government-jobs" className="bl-doc-link">government recruitment</Link>, career tips, internships, and skill-building programs. Its main site brings updates from central and state departments, banks, defense organizations, and other public offices.
+            Career Mitra shares news about<Link href="/government-jobs" className="bl-doc-link">government recruitment</Link>, career tips, internships, and skill-building programs. Its main site brings updates from central and state departments, banks, defense organizations, and other public offices.
           </p>
           
           <p className="bl-doc-p">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo, Fragment } from "react";
 import Link from "next/link";
 import { useRouter, useParams, useSearchParams, usePathname } from "next/navigation";
 import DOMPurify from "isomorphic-dompurify";
@@ -10,6 +10,8 @@ import blogFallback from "../../assets/blog-sample.png";
 import { useBlogs } from "../../context/BlogContext";
 import NotFoundPage from "../../components/NotFoundPage";
 import ListAd from "../Ads/ListAd";
+import ContentAd from "../Ads/ContentAd";
+import { splitForAds } from "../Ads/adContent";
 
 const API_BASE = "https://careermitra.in/api";
 const PAGE_SIZE = 9;
@@ -511,12 +513,15 @@ export default function ArticleList({ initialFilterData = null, initialArticles 
 
           {(activeChild?.description || activeParent?.description) && (
             <div className="bg-white border border-gray-100 rounded-2xl px-5 py-6 sm:px-8 sm:py-8 mt-10">
-              <div
-                className="cat-prose text-sm sm:text-base"
-                dangerouslySetInnerHTML={{
-                  __html: sanitizeHtml(activeChild?.description || activeParent?.description),
-                }}
-              />
+              {/* Category text with an ad every ~200 words (never in the FAQs) */}
+              <div className="cat-prose text-sm sm:text-base">
+                {splitForAds(sanitizeHtml(activeChild?.description || activeParent?.description)).map((part, i, all) => (
+                  <Fragment key={`${filterKey}-${i}`}>
+                    <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: part }} />
+                    {i < all.length - 1 && <ContentAd index={i} className="my-6" />}
+                  </Fragment>
+                ))}
+              </div>
             </div>
           )}
         </div>

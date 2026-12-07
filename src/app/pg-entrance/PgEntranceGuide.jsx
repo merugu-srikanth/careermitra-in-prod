@@ -2,6 +2,8 @@
 // Text is taken verbatim from "Common PG Entrance Tests – Landing Page"; do not
 // reword it. Rendered on the server so the full guide is in the SSR HTML.
 
+import ContentAd from "@/components/Ads/ContentAd";
+
 const EXAMS_BY_STREAM = [
   { area: "Management", exams: "CAT, XAT, CMAT, MAT, NMAT, SNAP, ATMA", pathway: "MBA/PGDM and related programs" },
   { area: "Engineering & Technology", exams: "GATE", pathway: "MTech/ME/MS and related programs" },
@@ -104,6 +106,8 @@ export default function PgEntranceGuide() {
           </table>
         </div>
 
+        <ContentAd index={0} />
+
         <H3>What Counts as a National-Level PG Entrance Exam?</H3>
         <P>
           A national-level exam is conducted across the country or accepts candidates from across the country, rather than
@@ -134,6 +138,8 @@ export default function PgEntranceGuide() {
           programs, though each institution sets its own rules on top of the score. GATE also feeds into recruitment for
           public sector undertakings, which gives it a second purpose beyond admissions.
         </P>
+
+        <ContentAd index={1} />
 
         <H4>Science, Humanities, and Commerce</H4>
         <P>
@@ -170,6 +176,8 @@ export default function PgEntranceGuide() {
           <li><strong className="text-gray-900">NEET MDS</strong> handles dental postgraduate admissions.</li>
           <li><strong className="text-gray-900">AIAPGET</strong> covers postgraduate AYUSH programs.</li>
         </ul>
+
+        <ContentAd index={2} />
 
         <H4>Agriculture and Allied Sciences</H4>
         <P>
@@ -215,6 +223,8 @@ export default function PgEntranceGuide() {
           ))}
         </ul>
 
+        <ContentAd index={3} />
+
         <H3>Choosing the Right Exam: What Actually Matters</H3>
         <P>Once the broad category is clear, five factors make things more clear.</P>
         <ol className="list-decimal pl-5 space-y-2 text-sm sm:text-[15px] text-gray-600 leading-relaxed mb-3 marker:text-orange-600 marker:font-semibold">
@@ -241,6 +251,8 @@ export default function PgEntranceGuide() {
           conditions on top of it, whether that means extra eligibility criteria, additional tests, interviews, or other
           selection rounds.
         </P>
+
+        <ContentAd index={4} />
 
         <H3>Preparing for PG Entrance Exams</H3>
         <P>

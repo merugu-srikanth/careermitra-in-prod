@@ -242,7 +242,7 @@ export default function InternshipsClient({
 
           {/* Internship guide article below the list */}
           <div className="w-full mx-auto px-4 md:px-8 xl:px-15 pt-8 pb-16">
-            <InternshipGuideContent />
+            <InternshipGuideContent showAds />
           </div>
         </>
       ) : (

@@ -10,11 +10,12 @@ const AD_CLIENT = "ca-pub-4115444466556482";
  *
  * - Responsive (default): fills its container.
  * - Fixed size: pass `width` + `height` (px) — the slot must be created in AdSense with that size.
+ * - `contained`: stay inside the parent (a card / column) instead of stretching to the screen width on phones.
  *
  * Give it a changing `key` (e.g. the article id) so a new page gets a fresh ad request
  * on client-side navigation.
  */
-export default function AdSenseUnit({ slot, width, height, className = "" }) {
+export default function AdSenseUnit({ slot, width, height, contained = false, className = "" }) {
   const pushed = useRef(false);
   const fixed = Boolean(width && height);
 
@@ -44,7 +45,7 @@ export default function AdSenseUnit({ slot, width, height, className = "" }) {
           data-ad-client={AD_CLIENT}
           data-ad-slot={slot}
           data-ad-format="auto"
-          data-full-width-responsive="true"
+          data-full-width-responsive={contained ? "false" : "true"}
         />
       )}
     </div>

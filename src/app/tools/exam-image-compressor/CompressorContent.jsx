@@ -1,4 +1,5 @@
 import { FEATURES, STEPS, FAQS } from "./content";
+import ContentAd from "@/components/Ads/ContentAd";
 
 // Static article content shown below the tool (server component — no JS shipped).
 // Full page width like the rest of the site; on laptops the text sits in two columns
@@ -51,6 +52,8 @@ export default function CompressorContent() {
             </table>
           </div>
 
+          <ContentAd index={0} />
+
           <p className="mt-6">
             Compression and resizing solve two different problems. A smartphone photo larger than 1 MB may
             need to come down to 50 KB if that is a portal&apos;s limit. The same portal may also set a
@@ -75,6 +78,8 @@ export default function CompressorContent() {
               <li key={step}>{step}</li>
             ))}
           </ol>
+
+          <ContentAd index={1} />
 
           <h3 className="mt-8 text-lg font-bold text-slate-900">Upcoming Features and Improvements</h3>
           <p className="mt-3">

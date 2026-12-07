@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Fragment } from "react";
 import Link from "next/link";
+import ContentAd from "@/components/Ads/ContentAd";
+import { adAfterIndexes, countWords } from "@/components/Ads/adContent";
 
 const InlineLink = ({ href, children }) => (
   <Link href={href} className="text-blue-600 font-semibold hover:underline">
@@ -242,6 +244,18 @@ const FAQS = [
   },
 ];
 
+// Plain text of a paragraph — most of them are JSX (text with links), not strings.
+const textOf = (node) => {
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (node?.props) return textOf(node.props.children);
+  return typeof node === "string" ? node : "";
+};
+
+// An ad every ~200 words, between sections. None in or right before the FAQs.
+const AD_AFTER = adAfterIndexes(
+  SECTIONS.map((s) => countWords([s.heading, ...s.paragraphs, ...(s.list?.items || [])].map(textOf).join(" ")))
+);
+
 function FaqItem({ q, a, open, onToggle }) {
   return (
     <div className="border border-gray-100 rounded-2xl bg-white overflow-hidden">
@@ -273,7 +287,8 @@ export default function JobsSeoArticle() {
         {SECTIONS.map((section, i) => {
           const HeadingTag = section.level === 2 ? "h2" : "h3";
           return (
-            <section key={i}>
+            <Fragment key={i}>
+            <section>
               <HeadingTag
                 className={
                   section.level === 2
@@ -300,6 +315,8 @@ export default function JobsSeoArticle() {
                 </ol>
               )}
             </section>
+            {AD_AFTER.includes(i) && <ContentAd index={AD_AFTER.indexOf(i)} className="" />}
+            </Fragment>
           );
         })}
 
