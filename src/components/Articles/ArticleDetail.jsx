@@ -1007,18 +1007,14 @@ export default function ArticleDetail({ initialArticle = null }) {
                     </svg>
                     <p className="text-xs font-bold text-gray-700 uppercase tracking-wider">Related Articles</p>
                   </div>
+                  {/* Sidebar-01 ad, vertical shape — laptop only, above the list so its full height fits on screen */}
+                  {isDesktop === true && (
+                    <div className="mb-4 text-center">
+                      <AdSenseUnit key={`sb-${adKey}`} slot="8664505684" format="vertical" contained />
+                    </div>
+                  )}
                   <div>
-                    {related.map((a, i) => (
-                      <Fragment key={a._id}>
-                        <RelatedCard article={a} />
-                        {/* Sidebar-01 ad — laptop only, after the 3rd related article (at the end if there are fewer) */}
-                        {isDesktop === true && i === Math.min(2, related.length - 1) && (
-                          <div className="my-4 min-h-[100px]">
-                            <AdSenseUnit key={`sb-${adKey}`} slot="8664505684" />
-                          </div>
-                        )}
-                      </Fragment>
-                    ))}
+                    {related.map((a) => <RelatedCard key={a._id} article={a} />)}
                   </div>
                 </div>
               )}

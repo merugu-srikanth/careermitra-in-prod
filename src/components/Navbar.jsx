@@ -376,7 +376,7 @@ export default function Navbar({ initialCategories = null }) {
         <div className="h-0.5 w-full bg-linear-to-r from-orange-400 via-orange-500 to-green-500" />
 
         <div
-          className={`px-4 md:px-15 flex items-center transition-all duration-300 ${scrolled ? "h-17" : "h-20"}`}
+          className={`px-4 md:px-15 lg:px-6 2xl:px-15 flex items-center transition-all duration-300 ${scrolled ? "h-17" : "h-20"}`}
         >
           {/* ── MOBILE ROW: hamburger | logo center | search + youtube ── */}
           <div className="flex lg:hidden items-center w-full">
@@ -396,10 +396,10 @@ export default function Navbar({ initialCategories = null }) {
                 />
               </Link>
             </div>
-            <div className="flex-none flex items-center gap-1.5 sm:gap-2">
+            <div className="flex-none flex items-center gap-1 sm:gap-1.5">
               <button
                 onClick={() => setSearchOpen(true)}
-                className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-orange-50 text-orange-500 hover:bg-orange-100 transition-colors duration-200"
+                className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-orange-50 text-orange-500 hover:bg-orange-100 transition-colors duration-200"
                 aria-label="Search"
               >
                 <FaSearch size={15} />
@@ -409,30 +409,30 @@ export default function Navbar({ initialCategories = null }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Careermitra WhatsApp Channel"
-                className="inline-flex items-center justify-center rounded-xl border border-green-500/30 bg-green-500/10 p-2 text-green-600 transition-all duration-200 hover:border-green-500 hover:bg-green-500/20"
+                className="inline-flex items-center justify-center rounded-lg border border-green-500/30 bg-green-500/10 p-1.5 text-green-600 transition-all duration-200 hover:border-green-500 hover:bg-green-500/20"
                 title="WhatsApp Channel"
               >
-                <FaWhatsapp size={19} className="text-green-600" />
+                <FaWhatsapp size={18} className="text-green-600" />
               </a>
               <a
                 href="https://www.youtube.com/@Career_Mitra_Official"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Careermitra YouTube Channel"
-                className="inline-flex items-center justify-center rounded-xl border border-red-500/30 bg-red-600/10 p-2 text-red-500 transition-all duration-200 hover:border-red-500 hover:bg-red-600/20"
+                className="inline-flex items-center justify-center rounded-lg border border-red-500/30 bg-red-600/10 p-1.5 text-red-500 transition-all duration-200 hover:border-red-500 hover:bg-red-600/20"
                 title="YouTube Channel"
               >
-                <FaYoutube size={19} className="text-red-500" />
+                <FaYoutube size={18} className="text-red-500" />
               </a>
               <a
                 href="https://www.instagram.com/career_mitra_official"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Careermitra Instagram"
-                className="inline-flex items-center justify-center rounded-xl border border-pink-500/30 bg-pink-500/10 p-2 text-pink-600 transition-all duration-200 hover:border-pink-500 hover:bg-pink-500/20"
+                className="inline-flex items-center justify-center rounded-lg border border-pink-500/30 bg-pink-500/10 p-1.5 text-pink-600 transition-all duration-200 hover:border-pink-500 hover:bg-pink-500/20"
                 title="Instagram"
               >
-                <FaInstagram size={19} className="text-pink-600" />
+                <FaInstagram size={18} className="text-pink-600" />
               </a>
             </div>
           </div>
@@ -449,7 +449,7 @@ export default function Navbar({ initialCategories = null }) {
             </Link>
 
             {/* DESKTOP LINKS */}
-            <div className="hidden lg:flex items-center gap-1 xl:gap-1.5">
+            <div className="hidden lg:flex items-center gap-1 2xl:gap-1.5">
               {visibleNavLinks.map((link) => {
                 // 🔹 NORMAL LINK
                 if (!link.dropdown && !link.blogsDropdown) {
@@ -460,7 +460,7 @@ export default function Navbar({ initialCategories = null }) {
                       key={link.name}
                       href={link.path}
                       title={link.title || link.name}
-                      className={`group flex items-center justify-center transition-all duration-200 whitespace-nowrap rounded-xl ${isIconOnly ? "w-10 h-10" : "px-3 py-1.5"
+                      className={`group flex items-center justify-center transition-all duration-200 whitespace-nowrap rounded-xl ${isIconOnly ? "w-10 h-10" : "px-2 2xl:px-3 py-1.5"
                         } ${active
                           ? "text-orange-600 font-semibold bg-orange-50/70"
                           : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/50 font-medium"
@@ -497,7 +497,7 @@ export default function Navbar({ initialCategories = null }) {
                     >
                       <Link
                         href={link.path || "/government-jobs"}
-                        className={`flex items-center gap-1 px-3 py-1.5 text-sm font-medium rounded-xl transition-colors duration-200 whitespace-nowrap ${isActive(link.path || "/government-jobs")
+                        className={`flex items-center gap-1 px-2 2xl:px-3 py-1.5 text-sm font-medium rounded-xl transition-colors duration-200 whitespace-nowrap ${isActive(link.path || "/government-jobs")
                             ? "text-orange-600 font-semibold bg-orange-50/70"
                             : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/50"
                           }`}
@@ -619,7 +619,7 @@ export default function Navbar({ initialCategories = null }) {
                     onMouseEnter={() => setOpenDropdown(link.name)}
                     onMouseLeave={() => setOpenDropdown(null)}
                   >
-                    <button className={`flex items-center gap-1 px-3 py-1.5 text-sm font-medium rounded-xl transition-colors duration-200 cursor-pointer whitespace-nowrap ${isDropdownActive
+                    <button className={`flex items-center gap-1 px-2 2xl:px-3 py-1.5 text-sm font-medium rounded-xl transition-colors duration-200 cursor-pointer whitespace-nowrap ${isDropdownActive
                         ? "text-orange-600 font-semibold bg-orange-50/70"
                         : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/50"
                       }`}>
@@ -666,12 +666,12 @@ export default function Navbar({ initialCategories = null }) {
 
             {/* DESKTOP RIGHT */}
             <div className="hidden lg:flex items-center shrink-0">
-              <div className="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl p-1.5 flex items-center gap-3.5 shadow-2xs">
+              <div className="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-xl p-1 flex items-center gap-1 shadow-2xs">
                 {/* Global Search */}
                 <div className="relative group flex items-center justify-center">
                   <button
                     onClick={() => setSearchOpen(true)}
-                    className="w-9 h-9 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-600 transition-all duration-200 flex items-center justify-center shadow-3xs cursor-pointer"
+                    className="w-8 h-8 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-600 transition-all duration-200 flex items-center justify-center shadow-3xs cursor-pointer"
                     aria-label="Search"
                   >
                     <FaSearch size={15} />
@@ -685,15 +685,13 @@ export default function Navbar({ initialCategories = null }) {
                   </div>
                 </div>
 
-                <div className="w-px h-5 bg-slate-200/60" />
-
                 {/* WhatsApp Channel Link */}
                 <div className="relative group flex items-center justify-center">
                   <a
                     href="https://whatsapp.com/channel/0029Vb7zTcp7j6g6O0OHfn37"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-green-50 hover:bg-green-100 text-green-600 transition-all duration-200 flex items-center justify-center shadow-3xs"
+                    className="w-8 h-8 rounded-lg bg-green-50 hover:bg-green-100 text-green-600 transition-all duration-200 flex items-center justify-center shadow-3xs"
                     aria-label="WhatsApp Channel"
                   >
                     <FaWhatsapp size={17} />
@@ -708,15 +706,13 @@ export default function Navbar({ initialCategories = null }) {
                   </div>
                 </div>
 
-                <div className="w-px h-5 bg-slate-200/60" />
-
                 {/* YouTube Link */}
                 <div className="relative group flex items-center justify-center">
                   <a
                     href="https://www.youtube.com/@Career_Mitra_Official"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 transition-all duration-200 flex items-center justify-center shadow-3xs"
+                    className="w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition-all duration-200 flex items-center justify-center shadow-3xs"
                     aria-label="YouTube Channel"
                   >
                     <FaYoutube size={17} />
@@ -731,15 +727,13 @@ export default function Navbar({ initialCategories = null }) {
                   </div>
                 </div>
 
-                <div className="w-px h-5 bg-slate-200/60" />
-
                 {/* Instagram Link */}
                 <div className="relative group flex items-center justify-center">
                   <a
                     href="https://www.instagram.com/career_mitra_official"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-600 transition-all duration-200 flex items-center justify-center shadow-3xs"
+                    className="w-8 h-8 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-600 transition-all duration-200 flex items-center justify-center shadow-3xs"
                     aria-label="Instagram"
                   >
                     <FaInstagram size={17} />
@@ -767,7 +761,7 @@ export default function Navbar({ initialCategories = null }) {
                     >
                       <button
                         onClick={() => setProfileOpen(!profileOpen)}
-                        className="flex items-center gap-2 bg-transparent hover:bg-slate-50 pl-1 pr-2 py-1 rounded-xl transition-all duration-200"
+                        className="flex items-center gap-2 bg-transparent hover:bg-slate-50 px-1 py-0.5 rounded-xl transition-all duration-200"
                         title={`${jobsBellCount.activeCount ?? 0} live jobs`}
                       >
                         <div className="relative">
