@@ -1,4 +1,5 @@
 import SiteHeaderAd from "@/components/Ads/SiteHeaderAd";
+import VignetteScrollFix from "@/components/Ads/VignetteScrollFix";
 import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
 import Script from "next/script";
@@ -108,6 +109,7 @@ export default async function RootLayout({ children }) {
           `}
         </Script>
         <SplashLoader />
+        <VignetteScrollFix />
         <AuthProvider>
           <JobProvider>
             <BlogProvider>
