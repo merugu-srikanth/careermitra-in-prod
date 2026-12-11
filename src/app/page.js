@@ -119,6 +119,17 @@ async function getInitialAnnouncements() {
   }
 }
 
+async function getInitialExams() {
+  try {
+    const res = await fetch(`${INTERNAL_API_BASE_URL}/exams?limit=10`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    const json = await res.json();
+    return json.success ? json.data.items : [];
+  } catch (err) {
+    console.error("getInitialExams error:", err);
+    return [];
+  }
+}
+
 const SECTIONS = [
   { name: "Career Guidance", slug: "career-guidance" },
   { name: "Central Government Jobs", slug: "central-government-jobs" },
@@ -162,10 +173,11 @@ export default async function Home() {
     generateWebsiteSchema(),
   ];
 
-  const [initialJobs, initialAnnouncements, initialBlogSections] = await Promise.all([
+  const [initialJobs, initialAnnouncements, initialBlogSections, initialExams] = await Promise.all([
     getInitialJobs(),
     getInitialAnnouncements(),
     getInitialBlogs(),
+    getInitialExams(),
   ]);
 
   return (
@@ -181,6 +193,7 @@ export default async function Home() {
         initialJobs={initialJobs}
         initialAnnouncements={initialAnnouncements}
         initialBlogSections={initialBlogSections}
+        initialExams={initialExams}
       />
     </>
   );

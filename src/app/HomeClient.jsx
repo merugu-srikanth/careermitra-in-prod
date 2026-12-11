@@ -9,6 +9,7 @@ import HomeBlogs from "@/components/HomeBlogs/HomeBlogs";
 import HomeFAQ from "@/components/HomeFAQ";
 import HomePersonalizedUpdates from "@/components/HomePersonalizedUpdates";
 import MentorsSection from "@/components/MentorsSection";
+import HomeExams from "@/components/exams/HomeExams";
 
 const ArrowRightIcon = () => (
   <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
@@ -48,11 +49,14 @@ export default function HomeClient({
   initialJobs = [],
   initialAnnouncements = [],
   initialBlogSections = [],
+  initialExams = [],
 }) {
   return (
     <div className="py-20" style={{ fontFamily: "'Poppins', sans-serif" }}>
 
       <HeroFinalPage initialAnnouncements={initialAnnouncements} />
+
+      <HomeExams initialExams={initialExams} />
 
       <HomeBlogs initialSections={initialBlogSections} />
       

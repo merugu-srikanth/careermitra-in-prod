@@ -39,6 +39,7 @@ async function buildSitemap() {
       // "https://careermitra.in/career-guide",
       "https://careermitra.in/events",
       "https://careermitra.in/pg-entrance",
+      "https://careermitra.in/exams",
       "https://careermitra.in/build-your-venture",
       "https://careermitra.in/digital-presence",
       "https://careermitra.in/about-us",

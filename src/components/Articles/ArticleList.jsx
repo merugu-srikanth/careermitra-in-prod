@@ -454,17 +454,19 @@ export default function ArticleList({ initialFilterData = null, initialArticles 
               ))}
             </select>
 
-            {/* Sub-Category */}
-            <select
-              value={childId}
-              onChange={e => handleChild(e.target.value)}
-              className="px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-700 focus:outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100 bg-white min-w-[160px]"
-            >
-              <option value="">Sub-Category</option>
-              {visibleChildren.map(c => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
+            {/* Sub-Category — only when the chosen category has any */}
+            {visibleChildren.length > 0 && (
+              <select
+                value={childId}
+                onChange={e => handleChild(e.target.value)}
+                className="px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-700 focus:outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100 bg-white min-w-[160px]"
+              >
+                <option value="">Sub-Category</option>
+                {visibleChildren.map(c => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            )}
 
           </div>
         </div>

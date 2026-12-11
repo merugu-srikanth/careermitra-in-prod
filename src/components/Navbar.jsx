@@ -63,6 +63,7 @@ const navLinks = [
 
   // Tools — sits right after Explore (shows in both the desktop bar and the mobile drawer)
   { name: "Tools", path: "/tools/exam-image-compressor", Icon: FaTools },
+  { name: "Exams", path: "/exams", Icon: FaBookOpen },
 ];
 
 
@@ -460,7 +461,7 @@ export default function Navbar({ initialCategories = null }) {
                       key={link.name}
                       href={link.path}
                       title={link.title || link.name}
-                      className={`group flex items-center justify-center transition-all duration-200 whitespace-nowrap rounded-xl ${isIconOnly ? "w-10 h-10" : "px-2 2xl:px-3 py-1.5"
+                      className={`group flex items-center justify-center transition-all duration-200 whitespace-nowrap rounded-xl ${isIconOnly ? "w-10 h-10" : "px-1.5 2xl:px-3 py-1.5"
                         } ${active
                           ? "text-orange-600 font-semibold bg-orange-50/70"
                           : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/50 font-medium"
@@ -497,7 +498,7 @@ export default function Navbar({ initialCategories = null }) {
                     >
                       <Link
                         href={link.path || "/government-jobs"}
-                        className={`flex items-center gap-1 px-2 2xl:px-3 py-1.5 text-sm font-medium rounded-xl transition-colors duration-200 whitespace-nowrap ${isActive(link.path || "/government-jobs")
+                        className={`flex items-center gap-1 px-1.5 2xl:px-3 py-1.5 text-sm font-medium rounded-xl transition-colors duration-200 whitespace-nowrap ${isActive(link.path || "/government-jobs")
                             ? "text-orange-600 font-semibold bg-orange-50/70"
                             : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/50"
                           }`}
@@ -619,7 +620,7 @@ export default function Navbar({ initialCategories = null }) {
                     onMouseEnter={() => setOpenDropdown(link.name)}
                     onMouseLeave={() => setOpenDropdown(null)}
                   >
-                    <button className={`flex items-center gap-1 px-2 2xl:px-3 py-1.5 text-sm font-medium rounded-xl transition-colors duration-200 cursor-pointer whitespace-nowrap ${isDropdownActive
+                    <button className={`flex items-center gap-1 px-1.5 2xl:px-3 py-1.5 text-sm font-medium rounded-xl transition-colors duration-200 cursor-pointer whitespace-nowrap ${isDropdownActive
                         ? "text-orange-600 font-semibold bg-orange-50/70"
                         : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/50"
                       }`}>
